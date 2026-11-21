@@ -84,6 +84,7 @@ EzAccent is the voice of a whole set of roleplay addons. Pick your accent once a
 - **Buff Me Please**: asks the right player for the right buff, in your character's personality.
 - **EzBlessings**: the paladin's blessing button, with a line for every blessing you hand out.
 - **Dead But Delicious**: the Forsaken food critic, with a remark about every corpse you Cannibalize (locked jaw or jawless).
+- **EzLines**: your own prewritten lines, one search away. Give a line the accent voice and it's said in yours.
 
 **They work hand in hand with it:**
 

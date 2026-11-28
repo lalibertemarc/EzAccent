@@ -4,8 +4,8 @@
     python tools/accent_check.py --fix     # first regenerate every generated file and copy Accent.lua's body
 
 1. Generated: Rules.lua and every addon's AccentRules.lua are what gen_rules.py writes from rules.py now.
-2. Copies: every Accent.lua copy is byte-identical to EzAccent's below its header (EzMinion's and Dead But
-   Delicious's trimmed copies to each other).
+2. Copies: every Accent.lua copy is byte-identical to EzAccent's below its header (EzMinion's, Dead But
+   Delicious's and EzBackTalk's trimmed copies to each other).
 3. Parity: the Lua port says every line of tests/corpus.txt exactly as rules.py does, with the dice fixed both ways
    (every chance off, then every chance on), in every accent, light and thick.
 4. Smoke: lua tests/accents.lua (corpus + cases).
@@ -25,7 +25,7 @@ import gen_rules  # noqa: E402  (puts AccentTranslator on the path too)
 rules = gen_rules.rules
 
 FULL_COPIES = ["BuffMePlease", "CuriousStranger", "Bones", "FortuneTeller", "EzBlessings"]
-UNDEAD_COPIES = ["EzMinion", "DeadButDelicious"]
+UNDEAD_COPIES = ["EzMinion", "DeadButDelicious", "EzBackTalk"]
 MARK = "local _, ns = ..."
 ROLLS = (0.999, 0.0)
 LUA = shutil.which("lua") or r"C:\wingm\bin\lua.exe"
@@ -81,10 +81,11 @@ def check_copies():
     for a in FULL_COPIES:
         if body(WORKSPACE / a / "Accent.lua") != src:
             problems.append(f"{a}/Accent.lua differs from EzAccent's below its header (--fix copies it)")
-    a, b = (body(WORKSPACE / x / "Accent.lua") for x in UNDEAD_COPIES)
-    if a != b:
-        problems.append("EzMinion/Accent.lua and DeadButDelicious/Accent.lua differ below their headers "
-                        "(port the change by hand)")
+    first = body(WORKSPACE / UNDEAD_COPIES[0] / "Accent.lua")
+    for a in UNDEAD_COPIES[1:]:
+        if body(WORKSPACE / a / "Accent.lua") != first:
+            problems.append(f"{UNDEAD_COPIES[0]}/Accent.lua and {a}/Accent.lua differ below their headers "
+                            "(port the change by hand)")
     return problems
 
 

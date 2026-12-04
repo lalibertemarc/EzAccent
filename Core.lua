@@ -149,8 +149,10 @@ end
 -- Other addons' accents (EzAccentAPI). BuffMePlease, CuriousStranger, Bones, FortuneTeller, EzBlessings, EzMinion
 -- and DeadButDelicious register at login (where they're active); setting the accent or thick here (slash or
 -- options) passes it to each, which sets its own to the nearest one it has. Their own accent commands still set
--- theirs alone, and nothing is passed at login, so those choices stay.
--- EzAccentDB.share (default on) turns it off.
+-- theirs alone, and nothing is passed at login, so those choices stay. Your mouth isn't passed: those addons ask
+-- GetMouth as they speak, so /acc mouth fills and empties every mouth at once (not Dead But Delicious', which is
+-- full while eating).
+-- EzAccentDB.share (default on) turns both off.
 ---------------------------------------------------------------------------
 local listeners = {}
 
@@ -158,6 +160,8 @@ EzAccentAPI = {
     -- fn(accent, thick) -> what it set, for the chat line ("EzMinion to jawless"), or nil when it had that already.
     OnAccentChanged = function(fn) listeners[#listeners + 1] = fn end,
     GetAccent = function() return Accent(), Thick() end,
+    -- "bite" or "stuffed" while your mouth is full, else nil (also nil with EzAccentDB.share off).
+    GetMouth = function() return EzAccentDB and EzAccentDB.share and Mouth() or nil end,
     -- Opens the box on a whisper to name ("First Surname"); EzAcquaintances' book uses it.
     Whisper = function(name) ns.OpenWhisper(name) end,
     -- EzLines: the messages for text in this character's accent (for a woman listening: "lass"), none past 255

@@ -34,7 +34,7 @@ function ns.BuildSettings(raceAccent)
         local container = Settings.CreateControlTextContainer()
         for _, m in ipairs(ns.MOUTHS_LIST) do container:Add(m.key, m.label, m.desc) end
         return container:GetData()
-    end, "Talk with your mouth full, over whatever accent you have: muffled th and s, a chew now and then, a gulp at the end. /acc mouth switches it too.")
+    end, "Talk with your mouth full, over whatever accent you have: muffled th and s, a chew now and then, a gulp at the end. Your other addons' lines (Buff Me Please, Bones…) are said with it too, while sharing is on. /acc mouth switches it too.")
     -- Account-wide, like /acc share.
     local share = Settings.RegisterAddOnSetting(category, "EZACCENT_SHARE", "share", EzAccentDB,
         Settings.VarType.Boolean, "Set my other addons' accents too", true)

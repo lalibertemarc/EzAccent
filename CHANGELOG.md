@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **New: talk with your mouth full.** `/acc mouth bite` or `/acc mouth stuffed` (or "Mouth full" on the options page) lays it over any accent, or none: th and s come out muffled ("fe beft part"), stuffed cheeks turn r and l into w ("Twoll"), with a chew now and then and the odd `*gulp*` or `*sprays crumbs*` at the end. `/acc mouth off` swallows. A dwarf with a mouthful of pie, or a jawless Forsaken losing his dinner, are both fair game.
+- **New: talk with your mouth full.** `/acc mouth bite` or `/acc mouth stuffed` (or "Mouth full" on the options page) lays it over any accent, or none: th and s come out muffled ("fe beft part"), stuffed cheeks turn r and l into w ("Twoll"), with a chew now and then and the odd `*gulp*` or `*sprays crumbs*` at the end. `/acc mouth off` swallows. A dwarf with a mouthful of pie, or a jawless Forsaken losing his dinner, are both fair game. Your other addons that speak in an accent (Buff Me Please, EzBlessings, EzLines…) talk with their mouth full too while it's on, as long as "Share" is ticked.
 
 ## v1.1.0
 

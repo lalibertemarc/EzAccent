@@ -28,6 +28,13 @@ function ns.BuildSettings(raceAccent)
     thick:SetValueChangedCallback(function() ns.Share() end)
     Settings.CreateCheckbox(category, thick,
         "Orcs talk like grunts, trolls go full Darkspear, dwarves speak broad Scots with some Gaelic, and undead lose their jaw (only another jawless EzAccent user understands them).")
+    local mouth = Settings.RegisterAddOnSetting(category, "EZACCENT_MOUTH", "mouth", EzAccentCharDB,
+        Settings.VarType.String, "Mouth full", "none")
+    Settings.CreateDropdown(category, mouth, function()
+        local container = Settings.CreateControlTextContainer()
+        for _, m in ipairs(ns.MOUTHS_LIST) do container:Add(m.key, m.label, m.desc) end
+        return container:GetData()
+    end, "Talk with your mouth full, over whatever accent you have: muffled th and s, a chew now and then, a gulp at the end. /acc mouth switches it too.")
     -- Account-wide, like /acc share.
     local share = Settings.RegisterAddOnSetting(category, "EZACCENT_SHARE", "share", EzAccentDB,
         Settings.VarType.Boolean, "Set my other addons' accents too", true)

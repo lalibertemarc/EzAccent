@@ -89,7 +89,7 @@ end
 ns.SendNext = SendNext
 
 ---------------------------------------------------------------------------
--- Settings (EzAccentCharDB: accent, thick)
+-- Settings (EzAccentCharDB: accent, thick, mouth)
 ---------------------------------------------------------------------------
 local function RaceAccent()
     return ns.RACE_ACCENT[select(2, UnitRace("player"))] or "none"
@@ -103,6 +103,18 @@ local function Thick()
     return EzAccentCharDB and EzAccentCharDB.thick or false
 end
 
+-- "bite" or "stuffed" while your mouth is full, else nil.
+local function Mouth()
+    local m = EzAccentCharDB and EzAccentCharDB.mouth
+    return m ~= "none" and ns.MOUTHS and ns.MOUTHS[m] and m or nil
+end
+
+local function MouthInfo(key)
+    for _, m in ipairs(ns.MOUTHS_LIST) do
+        if m.key == key then return m end
+    end
+end
+
 -- Undead with no jaw: only they read each other's meaning (Translate.lua).
 function ns.Jawless()
     return Accent() == "undead" and Thick()
@@ -114,12 +126,14 @@ local function AccentInfo(key)
     end
 end
 
--- "Troll (thick)", "Undead (jawless)", "None"
+-- "Troll (thick)", "Undead (jawless)", "None", "Dwarf, mouth full (a bite)"
 local function AccentLabel()
     local a = Accent()
     local info = AccentInfo(a)
     local label = info and info.label or a
     if a ~= "none" and Thick() then label = label .. " (" .. ns.THICK_LABEL[a] .. ")" end
+    local mouth = Mouth()
+    if mouth then label = label .. ", mouth full (" .. MouthInfo(mouth).label:lower() .. ")" end
     return label
 end
 ns.AccentLabel = AccentLabel
@@ -207,6 +221,24 @@ local function SetThick(arg)
     end
     Print("Thick accent " .. (EzAccentCharDB.thick and "on" or "off") .. ". Accent: " .. AccentLabel() .. ".")
     Share()
+end
+
+-- /acc mouth [none|bite|stuffed]: alone, an empty mouth fills with a bite and a full one empties.
+local function SetMouth(arg)
+    arg = Trim(arg):lower()
+    if arg == "" then
+        EzAccentCharDB.mouth = Mouth() and "none" or "bite"
+    elseif arg == "off" or arg == "empty" or arg == "none" then
+        EzAccentCharDB.mouth = "none"
+    elseif arg == "on" or arg == "bite" then
+        EzAccentCharDB.mouth = "bite"
+    elseif arg == "stuffed" or arg == "full" then
+        EzAccentCharDB.mouth = "stuffed"
+    else
+        return Print("Use /acc mouth bite, /acc mouth stuffed, or /acc mouth off.")
+    end
+    Print(Mouth() and ("Mouth full: " .. MouthInfo(Mouth()).label:lower() .. ". Swallow with /acc mouth off.")
+        or "Mouth empty again.")
 end
 
 ---------------------------------------------------------------------------
@@ -357,7 +389,7 @@ end
 
 -- text in your accent for that listener (ListenerSex).
 local function Speak(accent, text, thick, sex)
-    local said = ns.Speak(accent, text, thick, MAX)
+    local said = ns.Speak(accent, text, thick, MAX, Mouth())
     return sex == 3 and ToHer(said, text) or said
 end
 
@@ -417,7 +449,9 @@ local function Test(text)
     text = Trim(text)
     if text == "" then return Print("/acc test <text> shows your line in your accent, without sending it.") end
     local accent, thick = Accent(), Thick()
-    if accent == "none" then return Print("Your accent is None, so lines go out as you type them.") end
+    if accent == "none" and not Mouth() then
+        return Print("Your accent is None, so lines go out as you type them.")
+    end
     local sex = ListenerSex("SAY")
     Print(AccentLabel() .. (sex == 3 and ", to your target (a woman)" or sex == 2 and ", to your target (a man)" or "")
         .. ":")
@@ -450,6 +484,7 @@ local HELP = {
     "/acc more - say the next piece of a line too long for one message (the box's Enter does too)",
     "/acc test <text> - show a few versions in your chat, sends nothing",
     "/acc accent [orc|troll|dwarf|tauren|undead|none|race] - this character's accent",
+    "/acc mouth [bite|stuffed|off] - talk with your mouth full, over any accent (alone: a bite, or swallow)",
     "/acc thick [on|off] - lay it on thick (dwarf adds Gaelic, tauren Taur-ahe, undead loses its jaw: only other jawless EzAccent users understand you)",
     "/acc share [on|off] - changing your accent here also sets it in your other addons that speak in one (on by default)",
     "/acc box - the edit box: pick the channel on its left, or start a line with /y, /p, /w name... (also a key binding: Options > Keybindings > EzAccent)",
@@ -466,6 +501,8 @@ local COMMANDS = {
     help = Help,
     accent = SetAccent,
     thick = SetThick,
+    mouth = SetMouth,
+    mouthful = SetMouth,
     share = SetShare,
     test = Test,
     more = function()
@@ -499,6 +536,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
     EzAccentCharDB = EzAccentCharDB or {}
     if EzAccentCharDB.accent == nil then EzAccentCharDB.accent = RaceAccent() end
     if EzAccentCharDB.thick == nil then EzAccentCharDB.thick = false end
+    if not MouthInfo(EzAccentCharDB.mouth) then EzAccentCharDB.mouth = "none" end
     if type(EzAccentCharDB.whispers) ~= "table" then EzAccentCharDB.whispers = {} end
     if type(EzAccentCharDB.sexes) ~= "table" then EzAccentCharDB.sexes = {} end
     ns.BuildSettings(RaceAccent())

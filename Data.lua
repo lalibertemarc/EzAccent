@@ -21,6 +21,14 @@ ns.ACCENTS = {
 ns.THICK_LABEL = { orc = "thick", troll = "thick", dwarf = "thick, Gaelic", tauren = "thick, Taur-ahe",
                    undead = "jawless" }
 
+-- Mouth full (EzAccentCharDB.mouth), laid over any accent, in the order /acc mouth lists them. The rules are
+-- Rules.lua's ns.MOUTHS.
+ns.MOUTHS_LIST = {
+    { key = "none", label = "Empty", desc = "Nothing in your mouth." },
+    { key = "bite", label = "A bite", desc = "Talking around a bite: fe beft part, *munch*." },
+    { key = "stuffed", label = "Stuffed", desc = "Cheeks full: Twoll? Fiff if dewifiouf. *sprays crumbs*" },
+}
+
 -- /acc <letter> <text>: the letters that pick a channel. Lowercase only, so a line starting "E" or "I" is said.
 ns.SHORT_CHANNELS = { s = "SAY", y = "YELL", p = "PARTY", g = "GUILD", o = "OFFICER", r = "RAID", e = "EMOTE",
                       w = "WHISPER" }

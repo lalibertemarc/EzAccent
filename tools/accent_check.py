@@ -7,7 +7,7 @@
 2. Copies: every Accent.lua copy is byte-identical to EzAccent's below its header (EzMinion's, Dead But
    Delicious's and EzBackTalk's trimmed copies to each other).
 3. Parity: the Lua port says every line of tests/corpus.txt exactly as rules.py does, with the dice fixed both ways
-   (every chance off, then every chance on), in every accent, light and thick.
+   (every chance off, then every chance on), in every accent, light and thick, with and without a mouth full.
 4. Smoke: lua tests/accents.lua (corpus + cases).
 
 Exits 1 if any check fails. The copies and generated targets are CLAUDE.md's "Shared code" table.
@@ -102,7 +102,7 @@ class Fixed:
 
 
 def accents():
-    return [a for a in ("orc", "troll", "dwarf", "tauren", "undead") if a == "undead" or a in rules.TAGS]
+    return [a for a in ("orc", "troll", "dwarf", "tauren", "undead") if a == "undead" or a in rules.TAGS] + ["none"]
 
 
 def check_parity():
@@ -113,10 +113,12 @@ def check_parity():
         if run.returncode:
             return [f"tests/parity.lua failed:\n{run.stderr}"]
         for row in run.stdout.splitlines():
-            accent, thick, line, lua_said = row.split("\t")
-            py_said = rules.accented(accent, line, thick == "1", Fixed(roll))
+            accent, thick, mouth, line, lua_said = row.split("\t")
+            mouth = None if mouth == "-" else mouth
+            py_said = rules.accented(accent, line, thick == "1", Fixed(roll), mouth)
             if py_said != lua_said:
-                problems.append(f"{accent}{' thick' if thick == '1' else ''}, dice {roll}: {line}\n"
+                problems.append(f"{accent}{' thick' if thick == '1' else ''}{', ' + mouth if mouth else ''}, "
+                                f"dice {roll}: {line}\n"
                                 f"      rules.py:   {py_said}\n      Accent.lua: {lua_said}")
     return problems
 
